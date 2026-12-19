@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avalon Valley – Project Tracker</title>
+<meta name="claude:search" content="A status widget for a Cyprus apartment purchase (Avalon Valley, Block A, Studio 006). It shows the purchase stage, a timeline of milestones, payments made, open points to take care of and a live list of related Gmail threads. Dark dashboard card with a progress ring. Also called a purchase tracker or project status board.">
+<style>
+:root{--bg:#0b1220;--card:#121c30;--card2:#18243c;--line:#243250;--txt:#e8eefc;--mut:#8fa0c4;--acc:#38d0c0;--acc2:#6ea8ff;--warn:#ffb454;--bad:#ff6b7a;--ok:#4ade80}
+@media (prefers-color-scheme:light){:root{--bg:#eef2f9;--card:#fff;--card2:#f3f6fc;--line:#dbe3f1;--txt:#14203a;--mut:#5b6b8c;--acc:#0f9d8f;--acc2:#2f6fe0;--warn:#c77700;--bad:#d6334a;--ok:#16a34a}}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,rgba(56,208,192,.12),transparent),radial-gradient(900px 500px at 100% 0,rgba(110,168,255,.12),transparent),var(--bg);color:var(--txt);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:1000px;margin:0 auto;padding:22px 16px 48px}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:18px}
+h1{margin:0;font-size:24px;letter-spacing:-.3px}
+.sub{color:var(--mut);font-size:13px}
+.pill{display:inline-flex;gap:6px;align-items:center;padding:5px 12px;border-radius:99px;background:rgba(56,208,192,.14);color:var(--acc);font-weight:600;font-size:13px;border:1px solid rgba(56,208,192,.35)}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 0 var(--acc);animation:p 2s infinite}
+@keyframes p{70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(12,1fr)}
+.card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 8px 30px rgba(0,0,0,.18);min-width:0}
+.card h2{margin:0 0 12px;font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--mut)}
+.c-hero{grid-column:span 5;display:flex;gap:18px;align-items:center}
+.c-pay{grid-column:span 7}
+.c-open{grid-column:span 7}
+.c-time{grid-column:span 5}
+.c-mail{grid-column:span 12}
+@media(max-width:820px){.c-hero,.c-pay,.c-open,.c-time,.c-mail{grid-column:span 12}}
+.ring{position:relative;width:128px;height:128px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:26px}
+.ring small{display:block;font-size:11px;color:var(--mut);font-weight:400;text-align:center;margin-top:-6px}
+.hero-t{font-size:19px;font-weight:700;margin:0 0 4px}
+.hero-s{color:var(--mut);margin:0 0 10px;font-size:13.5px}
+.next{background:rgba(110,168,255,.12);border:1px solid rgba(110,168,255,.35);border-radius:12px;padding:8px 12px;font-size:13px}
+.next b{color:var(--acc2)}
+.big{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.stat{flex:1 1 130px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat span{display:block;color:var(--mut);font-size:11.5px}
+.stat strong{font-size:20px}
+.bar{height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;display:flex}
+.bar div{height:100%}
+.pays{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+.pays li{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.04)}
+.pays em{font-style:normal;color:var(--mut)}
+.todo{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.todo li{display:flex;gap:11px;align-items:flex-start;padding:11px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);cursor:pointer}
+.todo li.done{opacity:.5}
+.todo li.done .tt{text-decoration:line-through}
+.chk{flex:none;width:20px;height:20px;border-radius:6px;border:2px solid var(--mut);margin-top:2px;display:grid;place-items:center;font-size:13px;color:transparent}
+.done .chk{background:var(--ok);border-color:var(--ok);color:#06210f}
+.tt{font-weight:600}
+.dd{color:var(--mut);font-size:12.5px;margin-top:2px}
+.tag{margin-left:auto;flex:none;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px}
+.t-high{background:rgba(255,107,122,.16);color:var(--bad)}
+.t-med{background:rgba(255,180,84,.16);color:var(--warn)}
+.t-low{background:rgba(110,168,255,.16);color:var(--acc2)}
+.tl{position:relative;margin:0;padding:0 0 0 22px;list-style:none}
+.tl:before{content:"";position:absolute;left:6px;top:4px;bottom:4px;width:2px;background:var(--line)}
+.tl li{position:relative;padding:0 0 13px}
+.tl li:before{content:"";position:absolute;left:-21px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--acc);border:2px solid var(--card)}
+.tl li.future:before{background:var(--card);border-color:var(--mut)}
+.tl li.future{opacity:.7}
+.tl b{display:block;font-size:13.5px}
+.tl span{color:var(--mut);font-size:12px}
+.mails{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.mail{display:block;text-decoration:none;color:inherit;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.mail:hover{border-color:var(--acc)}
+.mail .s{font-weight:600;font-size:13.5px;display:flex;gap:6px}
+.mail .n{color:var(--mut);font-size:12px;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mail .m{color:var(--mut);font-size:11.5px;margin-top:5px}
+.unread{width:8px;height:8px;border-radius:50%;background:var(--acc2);margin-top:6px;flex:none}
+.note{color:var(--mut);font-size:12px;margin-top:10px}
+button{background:transparent;color:var(--acc);border:1px solid var(--line);border-radius:99px;padding:5px 12px;cursor:pointer;font:inherit;font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>🏝️ Avalon Valley</h1>
+    <div class="sub">Block A · Studio 006 · Island Blue Cyprus · lawyers: Yiannis Fanides &amp; Co</div>
+  </div>
+  <span class="pill"><i></i> Contract signed – awaiting Land Registry lodging</span>
+</header>
+
+<div class="grid">
+  <section class="card c-hero">
+    <div class="ring">
+      <svg width="128" height="128" viewBox="0 0 128 128"><circle cx="64" cy="64" r="54" fill="none" stroke="var(--line)" stroke-width="12"/><circle id="arc" cx="64" cy="64" r="54" fill="none" stroke="url(#g)" stroke-width="12" stroke-linecap="round" stroke-dasharray="339.3" stroke-dashoffset="339.3" style="transition:stroke-dashoffset 1.2s ease"/><defs><linearGradient id="g"><stop offset="0" stop-color="#38d0c0"/><stop offset="1" stop-color="#6ea8ff"/></linearGradient></defs></svg>
+      <b><div id="pct">0%<small>of steps</small></div></b>
+    </div>
+    <div>
+      <p class="hero-t">Purchase phase: Contract of Sale</p>
+      <p class="hero-s">Signed 9 Dec · 1st instalment paid &amp; receipted · Land Registry lodging planned week of 21 Dec.</p>
+      <div class="next"><b>Next:</b> proof of lodging from the lawyer, then a payment notice for the next instalment (10 working days to pay).</div>
+    </div>
+  </section>
+
+  <section class="card c-pay">
+    <h2>Money</h2>
+    <div class="big">
+      <div class="stat"><span>Paid so far</span><strong>€95,676</strong></div>
+      <div class="stat"><span>Contract signing instalment</span><strong>€85,676</strong></div>
+      <div class="stat"><span>Reservation fee</span><strong>€10,000</strong></div>
+    </div>
+    <div class="bar"><div style="width:10.5%;background:var(--acc2)"></div><div style="width:89.5%;background:var(--acc)"></div></div>
+    <ul class="pays">
+      <li><span>19 Aug · Reservation deposit, Unit 006</span><em>€10,000 · receipted 24 Aug</em></li>
+      <li><span>9 Dec · Signing of contract (incl. VAT)</span><em>€85,676 sent · receipt 14 Dec (€85,641 + €35 bank charge)</em></li>
+      <li><span>Further instalments</span><em>Not yet announced – each comes as a notice of payment</em></li>
+    </ul>
+    <p class="note">Remaining balance and instalment schedule aren't in the mails – they are in the contract of sale (attached to the 9 Dec lawyer mail).</p>
+  </section>
+
+  <section class="card c-open">
+    <h2>Open points for you <button id="reset">reset ticks</button></h2>
+    <ul class="todo" id="todo"></ul>
+  </section>
+
+  <section class="card c-time">
+    <h2>Timeline</h2>
+    <ul class="tl">
+      <li><b>19–24 Aug · Reservation</b><span>€10,000 paid, invoice and receipt received</span></li>
+      <li><b>25–28 Aug · Lawyer engaged</b><span>Engagement letter signed, reservation agreement prepared</span></li>
+      <li><b>16–23 Sep · KYC &amp; Power of Attorney</b><span>KYC set accepted, original PoA received, reservation receipt</span></li>
+      <li><b>4 Nov · Draft contract</b><span>Draft translated and reviewed with a sworn translator</span></li>
+      <li><b>2–3 Dec · Final contract agreed</b><span>Wife added as co-purchaser, confirmed</span></li>
+      <li><b>9 Dec · Contract signed</b><span>€85,676 transferred same day</span></li>
+      <li><b>14–18 Dec · Receipts</b><span>Developer and lawyer receipts received</span></li>
+      <li class="future"><b>Week of 21 Dec · Land Registry lodging</b><span>Lawyer sends proof of lodging</span></li>
+      <li class="future"><b>By ~Dec 2027 · Planning permit</b><span>Otherwise refund without compensation</span></li>
+    </ul>
+  </section>
+
+  <section class="card c-mail">
+    <h2>Live from Gmail <button id="refresh">refresh</button></h2>
+    <div class="mails" id="mails"><span class="sub">Connecting to Gmail…</span></div>
+    <p class="note" id="mailnote">Search: “avalon valley”. Status and open points above are based on the mails as of 19 Dec 2026.</p>
+  </section>
+</div>
+</div>
+
+<script>
+const TODOS=[
+ {id:'read',p:'high',t:'Read the 18 Dec mail from the lawyer (unread)',d:'Payment receipt attached; lodging at the Land Registry planned next week.'},
+ {id:'lodge',p:'high',t:'Get proof of lodging at the Land Registry',d:'Lawyer will send it after lodging, expected week of 21 Dec. Ask if nothing arrives by the end of that week.'},
+ {id:'bank',p:'med',t:'Check the statement of account for the €35 bank charge',d:'You sent €85,676, the developer credited €85,641. Confirm the statement shows no €35 balance due.'},
+ {id:'inst',p:'med',t:'Be ready for the next instalment notice',d:'Each stage arrives as a notice of payment, due within 10 working days.'},
+ {id:'permit',p:'low',t:'Diary the planning permit deadline (~Dec 2027)',d:'If not issued within a year you are refunded, but with no compensation.'},
+ {id:'file',p:'low',t:'File the signed contract, invoices and receipts',d:'All in the Dec threads; keep the Apostilled PoA papers with them.'}
+];
+const KEY='avalon-todo-v1';let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const L={high:'High',med:'Medium',low:'Later'};
+function render(){
+  const ul=document.getElementById('todo');ul.textContent='';
+  TODOS.forEach(x=>{
+    const li=document.createElement('li');if(st[x.id])li.className='done';
+    const c=document.createElement('div');c.className='chk';c.textContent='✓';
+    const b=document.createElement('div');
+    const a=document.createElement('div');a.className='tt';a.textContent=x.t;
+    const d=document.createElement('div');d.className='dd';d.textContent=x.d;
+    b.append(a,d);
+    const g=document.createElement('span');g.className='tag t-'+x.p;g.textContent=L[x.p];
+    li.append(c,b,g);
+    li.onclick=()=>{st[x.id]=!st[x.id];try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}render()};
+    ul.append(li);
+  });
+  // progress: 7 of 10 milestones done, fixed
+  const steps=7,total=10;const pct=Math.round(steps/total*100);
+  document.getElementById('pct').firstChild.nodeValue=pct+'%';
+  document.getElementById('arc').style.strokeDashoffset=339.3*(1-steps/total);
+}
+document.getElementById('reset').onclick=()=>{st={};try{localStorage.removeItem(KEY)}catch(e){}render()};
+render();
+
+// Live Gmail feed (needs the mcp capability; page works without it)
+function drawMails(threads){
+  const box=document.getElementById('mails');box.textContent='';
+  if(!threads.length){box.textContent='No threads found.';return}
+  threads.slice(0,12).forEach(t=>{
+    const m=(t.messages||[]).slice(-1)[0]||{};
+    const a=document.createElement('a');a.className='mail';
+    const u=String(t.viewUrl||'');if(u.startsWith('https://'))a.href=u;a.target='_blank';a.rel='noopener';
+    const s=document.createElement('div');s.className='s';
+    if((m.labelIds||[]).includes('UNREAD')){const d=document.createElement('i');d.className='unread';s.append(d)}
+    const sp=document.createElement('span');sp.textContent=m.subject||t.subject||'(no subject)';s.append(sp);
+    const n=document.createElement('div');n.className='n';
+    const tmp=document.createElement('textarea');tmp.innerHTML=String(m.snippet||t.snippet||'');n.textContent=tmp.value;
+    const meta=document.createElement('div');meta.className='m';
+    meta.textContent=(m.sender||'')+' · '+(m.date?new Date(m.date).toLocaleDateString():'')+' · '+(t.messageCount||1)+' msg';
+    a.append(s,n,meta);box.append(a);
+  });
+}
+let mcp=null;
+async function load(){
+  const box=document.getElementById('mails');
+  try{
+    mcp=mcp||await claude.use('mcp');
+    if(!mcp){box.textContent='Live Gmail feed unavailable in this view.';return}
+    const r=await mcp.callTool('Gmail','search_threads',{query:'"avalon valley"',pageSize:20,view:'THREAD_VIEW_SUMMARY'});
+    let p=r.payload;if(typeof p==='string')p=JSON.parse(p);
+    const th=(p.threads||[]).sort((x,y)=>new Date(((y.messages||[]).slice(-1)[0]||{}).date||0)-new Date(((x.messages||[]).slice(-1)[0]||{}).date||0));
+    drawMails(th);
+  }catch(e){box.textContent='Could not load Gmail: '+(e&&e.message||e)}
+}
+document.getElementById('refresh').onclick=load;
+load();
+</script>
+</body>
+</html>
